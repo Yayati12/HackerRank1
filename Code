@@ -1,0 +1,469 @@
+using System;
+
+using System.Collections.Generic;
+
+using System.Linq;
+using System.Runtime.Intrinsics.X86;
+using System.Text.RegularExpressions;
+using static System.Runtime.InteropServices.JavaScript.JSType;
+
+class GroceryReceipt : GroceryReceiptBase
+{
+    public GroceryReceipt(Dictionary<string, decimal> prices, Dictionary<string, int> discounts)
+        : base(prices, discounts)
+    {
+
+    }
+    public override IEnumerable<(string fruit, decimal price, decimal total)> Calculate(List<Tuple<string, int>> shoppingList)
+    {
+        // Step 1: Aggregate quantities
+        Dictionary<string, int> quantityMap = new Dictionary<string, int>();
+        foreach (var item in shoppingList)
+        {
+            string fruit = item.Item1;
+            int qty = item.Item2;
+            if (quantityMap.ContainsKey(fruit))
+                quantityMap[fruit] += qty;
+            else
+                quantityMap[fruit] = qty;
+        }
+
+        // Step 2: Sort fruits ascending
+        var sortedFruits = quantityMap.Keys.OrderBy(f => f);
+        // Step 3: Calculate totals with discount
+        List<(string fruit, decimal price, decimal total)> result =
+            new List<(string fruit, decimal price, decimal total)>();
+        foreach (var fruit in sortedFruits)
+        {
+            decimal price = Prices[fruit];
+            int qty = quantityMap[fruit];
+            decimal total = price * qty;
+            if (Discounts.ContainsKey(fruit))
+            {
+                decimal discountPercent = Discounts[fruit];
+                total = total - (total * discountPercent / 100m);
+            }
+            result.Add((fruit, price, total));
+        }
+        return result;
+
+    }
+
+}
+
+
+//-------------------------------------------------
+
+using System;
+
+namespace Solution
+
+{
+    // Abstract base class
+    public abstract class Computer
+    {
+        private string type;
+        private string model;
+        private string cpu;
+        private bool isTurnedOn = false;
+        // Constructor
+        public Computer(string type, string model, string cpu)
+        {
+            this.type = type;
+            this.model = model;
+            this.cpu = cpu;
+        }
+
+        // Methods
+        public string GetComputerType()
+        {
+            return type;
+        }
+
+        public string GetComputerModel()
+        {
+            return model;
+        }
+
+        public string GetComputerCpu()
+        {
+            return cpu;
+        }
+
+        public bool GetComputerStatus()
+        {
+            return isTurnedOn;
+        }
+
+        public void SwitchComputerStatus()
+        {
+            isTurnedOn = !isTurnedOn;
+        }
+    }
+
+    // PersonalComputer class
+    public class PersonalComputer : Computer
+    {
+        public PersonalComputer(string model, string cpu)
+            : base("PersonalComputer", model, cpu)
+        {
+
+        }
+    }
+
+    // Notebook class
+    public class Notebook : Computer
+    {
+        public Notebook(string model, string cpu)
+            : base("Notebook", model, cpu)
+        {
+
+        }
+    }
+
+//----------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+public interface IRealEstateListing
+{
+    int Id { get; set; }
+    string Title { get; set; }
+    string Description { get; set; }
+    int Price { get; set; }
+    string Location { get; set; }
+}
+public interface IRealEstateApp
+{
+    void AddListing(IRealEstateListing listing);
+    void RemoveListing(int listingID);
+    void UpdateListing(IRealEstateListing listing);
+    List<IRealEstateListing> GetListings();
+    List<IRealEstateListing> GetListingsByLocation(string location);
+    List<IRealEstateListing> GetListingsByPriceRange(int minPrice, int maxPrice);
+}
+
+public class RealEstateListing : IRealEstateListing
+{
+    public int Id { get; set; }
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public int Price { get; set; }
+    public string Location { get; set; }
+}
+
+public class RealEstateApp : IRealEstateApp
+{
+    private List<IRealEstateListing> listings = new List<IRealEstateListing>();
+    public void AddListing(IRealEstateListing listing)
+    {
+        listings.Add(listing);
+    }
+    public void RemoveListing(int listingID)
+    {
+        var listing = listings.FirstOrDefault(l => l.Id == listingID);
+        if (listing != null)
+        {
+            listings.Remove(listing);
+        }
+    }
+    public void UpdateListing(IRealEstateListing listing)
+    {
+        var existingListing = listings.FirstOrDefault(l => l.Id == listing.Id);
+        if (existingListing != null)
+        {
+            existingListing.Title = listing.Title;
+            existingListing.Description = listing.Description;
+            existingListing.Price = listing.Price;
+            existingListing.Location = listing.Location;
+        }
+    }
+    public List<IRealEstateListing> GetListings()
+    {
+        return listings;
+    }
+    public List<IRealEstateListing> GetListingsByLocation(string location)
+    {
+        return listings.Where(l => l.Location == location).ToList();
+    }
+    public List<IRealEstateListing> GetListingsByPriceRange(int minPrice, int maxPrice)
+    {
+        return listings.Where(l => l.Price >= minPrice && l.Price <= maxPrice).ToList();
+    }
+}
+
+//-----------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+public interface IAnimal
+{
+    int Id { get; set; }
+    string Species { get; set; }
+    string Name { get; set; }
+    int Age { get; set; }
+}
+public interface IZoo
+{
+    void AddAnimal(IAnimal animal);
+    void RemoveAnimal(int id);
+    int CountAnimals();
+    List<IAnimal> GetAnimalsBySpecies(string species);
+    List<(int, List<IAnimal>)> GetAnimalsByAge();
+}
+// 2. Class Implementations
+public class Animal : IAnimal
+{
+  public int Id { get; set; }
+    public string Species { get; set; }
+    public string Name { get; set; }
+    public int Age { get; set; }
+}
+
+public class Zoo : IZoo
+{
+    // "A private field _animals of type List<IAnimal>"
+    private List<IAnimal> _animals = new List<IAnimal>();
+    public void AddAnimal(IAnimal animal)
+    {
+        _animals.Add(animal);
+    }
+    public void RemoveAnimal(int id)
+    {
+        // Find the animal with the matching ID and remove it
+        var animalToRemove = _animals.FirstOrDefault(a => a.Id == id);
+        if (animalToRemove != null)
+        {
+            _animals.Remove(animalToRemove);
+        }
+    }
+    public int CountAnimals()
+    {
+        return _animals.Count;
+    }
+    public List<IAnimal> GetAnimalsBySpecies(string species)
+    {
+        return _animals.Where(a => a.Species == species).ToList();
+    }
+    public List<(int, List<IAnimal>)> GetAnimalsByAge()
+    {
+        return _animals.GroupBy(a => a.Age)
+                       .Select(g => (g.Key, g.ToList()))
+                       .ToList();
+    }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    using System;
+public interface IExam
+    {
+        int CheckExam(string[] correctAnswers, string[] studentAnswers);
+    }
+    public class Exam : IExam
+
+    {
+        public int CheckExam(string[] correctAnswers, string[] studentAnswers)
+        {
+            int n = correctAnswers.Length;
+            int score = 0;
+            int correctStreak = 0;
+            int wrongStreak = 0;
+            int maxScore = 4 * n;
+            for (int i = 0; i < n; i++)
+            {
+                string ca = correctAnswers[i].Trim();
+                string sa = studentAnswers[i].Trim();
+                if (string.IsNullOrEmpty(sa))
+                {
+                    correctStreak = 0;
+                    wrongStreak = 0;
+                    continue;
+                }
+                if (sa == ca)
+                {
+                    correctStreak++;
+                    wrongStreak = 0;
+                    score += 4 + (correctStreak - 1) * 2;
+                }
+                else
+                {
+                    wrongStreak++;
+                    correctStreak = 0;
+                    score -= wrongStreak;
+                }
+                if (score > maxScore)
+                    score = maxScore;
+            }
+            if (score < 0)
+                score = 0;
+            return score;
+        }
+    }
+
+    //---------------------------------------
+using System;
+using System.Collections.Generic;
+public interface IEmployeePerformance
+    {
+        int EmployeeId { get; set; }
+        int Kpi1 { get; set; }
+        int Kpi2 { get; set; }
+        int Kpi3 { get; set; }
+        int Kpi4 { get; set; }
+    }
+    public class EmployeePerformance : IEmployeePerformance
+    {
+        public int EmployeeId { get; set; }
+        public int Kpi1 { get; set; }
+        public int Kpi2 { get; set; }
+        public int Kpi3 { get; set; }
+        public int Kpi4 { get; set; }
+        public EmployeePerformance() { }
+        public EmployeePerformance(int employeeId, int kpi1, int kpi2, int kpi3, int kpi4)
+        {
+            EmployeeId = employeeId;
+            Kpi1 = kpi1;
+            Kpi2 = kpi2;
+            Kpi3 = kpi3;
+            Kpi4 = kpi4;
+        }
+        public int GetOverallPerformanceScore()
+        {
+            double avg = (Kpi1 + Kpi2 + Kpi3 + Kpi4) / 4.0;
+            return (int)Math.Ceiling(avg);
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    public class EvaluateEmployeePerformance
+    {
+        public static (List<int> continueEmployees, List<int> disengageEmployees)
+            EvaluateEmployeePerformanceHelper(EmployeePerformance[] performanceData)
+        {
+            List<int> continueEmployees = new List<int>();
+            List<int> disengageEmployees = new List<int>();
+            int standardPassScore = 50; // Fixed threshold
+            foreach (var emp in performanceData)
+            {
+                int score = emp.GetOverallPerformanceScore();
+                if (score >= standardPassScore)
+                    continueEmployees.Add(emp.EmployeeId);
+                else
+                    disengageEmployees.Add(emp.EmployeeId);
+            }
+            return (continueEmployees, disengageEmployees);
+        }
+    }
+ //----------------------------------------------------
+    using System;
+using System.Collections.Generic;
+public class EvaluateEmployeePerformance
+    {
+        // Returns: (continueEmployees, disengageEmployees)
+        public static (List<int>, List<int>) EvaluateEmployeePerformanceHelper(
+            EmployeePerformance[] performanceData)
+        {
+            var continueEmployees = new List<int>();
+            var disengageEmployees = new List<int>();
+            if (performanceData == null) return (continueEmployees, disengageEmployees);
+            foreach (var emp in performanceData)
+            {
+                double avg = (emp.Kpi1 + emp.Kpi2 + emp.Kpi3 + emp.Kpi4) / 4.0;
+                int overall = (int)Math.Ceiling(avg);
+                if (overall >= 50)
+                    continueEmployees.Add(emp.EmployeeId);
+                else
+                    disengageEmployees.Add(emp.EmployeeId);
+            }
+            return (continueEmployees, disengageEmployees);
+        }
+    }
+ 
+    //-----------------------------------------------
+    SELECT
+    protocol,
+    SUM(traffic_in) AS traffic_in,
+    SUM(traffic_out) AS traffic_out
+FROM traffic
+GROUP BY protocol
+HAVING SUM(traffic_in) > SUM(traffic_out)
+ORDER BY protocol;
+
+        //-------------------------------------
+SELECT
+    p.first_name,
+    p.last_name,
+    p.email,
+    s.job_success_score
+FROM
+    profiles p
+JOIN
+    stats s
+ON
+p.id = s.profile_id
+WHERE
+    p.is_verified = 1
+    AND s.job_success_score > 90
+ORDER BY
+    s.job_success_score DESC,
+    p.first_name ASC,
+    p.last_name ASC
+LIMIT 10;
+
+    //------------------------------------
+    SELECT
+        p.name AS product_name,
+        COUNT(r.product_id) AS total_requests
+    FROM 
+        products p    
+    JOIN
+        requests r
+    ON
+    p.id = r.product_id    
+    WHERE
+        p.is_available = 1   
+    GROUP BY   
+        p.name
+    ORDER BY
+        total_requests DESC,
+        product_name ASC;
+
+    //---------------------------------------------
+    SELECT
+    STUDENT.ID AS STUDENT_ID,
+    EXAMINATION.SUBJECT AS EXAMINATION_SUBJECT,
+    COUNT(*) AS NUMBER_OF_TIMES
+FROM STUDENT
+JOIN EXAMINATION
+    ON STUDENT.ID = EXAMINATION.STUDENT_ID
+GROUP BY STUDENT.ID, EXAMINATION.SUBJECT;
+   //-------------------------------------------------
+
+    Enployee sql
+SELECT c.NAME
+FROM COMPANY c
+JOIN SALARY s
+  ON c.ID = s.COMPANY_ID
+GROUP BY c.ID, c.NAME
+HAVING AVG(s.SALARY) > 40000;    //------------------------------------------------------------
